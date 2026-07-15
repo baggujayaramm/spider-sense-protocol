@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spider-Sense Protocol"
+  short_description: "Detect and prevent unjustified code complexity"
+  default_prompt: "Use $spider-sense-protocol to deliver the smallest complete change and review it for unjustified complexity."

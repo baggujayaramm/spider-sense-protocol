@@ -1,0 +1,19 @@
+{
+  "skill": "spider-sense-protocol",
+  "strong_activation": [
+    "Implement this feature without unnecessary abstractions.",
+    "Review the current diff for AI-generated overengineering.",
+    "Simplify this implementation while preserving behavior.",
+    "Run a final engineering pass.",
+    "Remove accidental complexity.",
+    "Audit this repository for architectural debt.",
+    "Check whether these new service layers are justified."
+  ],
+  "non_activation": [
+    "Explain this algorithm.",
+    "Translate this paragraph.",
+    "Write a poem.",
+    "Summarize this README.",
+    "What does this error message mean?"
+  ]
+}
