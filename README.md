@@ -2,13 +2,36 @@
 
 > Detect excess. Protect intent.
 
-Spider-Sense Protocol is a portable, instruction-first Agent Skill with validation and evaluation foundations. It guides AI coding agents toward the lowest justified complexity that fully satisfies a task—first by preventing unnecessary machinery, then by skeptically reviewing what was built.
+AI coding agents rarely struggle to produce code. They struggle to know when enough code already exists.
 
-AI-assisted changes can acquire wrappers, layers, dependencies, and options faster than their purpose can be explained. Code-shortening is not the answer: short code can be obscure, and real systems need security, data integrity, recovery, accessibility, and domain boundaries. Spider-Sense Protocol asks every abstraction to justify its cost without prejudging the answer.
+Give an agent one concrete requirement and it may return wrappers that only forward arguments, interfaces with one implementation, service layers with no policy, generic systems for one use case, duplicate state, dependencies for trivial behavior, and configuration for futures nobody requested.
 
-The distinctive design is prevention before implementation plus a Gilfoyle-inspired skeptical review after implementation, governed by preservation of justified complexity. The inspiration is an exacting engineering attitude, not character imitation: reviews remain professional, evidence-based, and respectful. This is an original implementation; it does not copy another project’s text, code, structure, or branding.
+Spider-Sense Protocol is an engineering-judgment skill for AI coding agents. It operates before implementation to prevent unnecessary machinery and after implementation to inspect generated code with informed skepticism. Its target is simple:
 
-## Core principles
+> The lowest justified complexity that fully satisfies the task.
+
+```text
+Feature request:
+Save a user preference.
+
+Agent output:
+component
+→ hook
+→ service
+→ repository
+→ adapter
+→ storage wrapper
+→ localStorage.setItem()
+
+Spider-Sense question:
+What value do the six intermediate layers provide?
+```
+
+If those layers enforce policy, isolate an external integration, protect a trust boundary, provide meaningful reuse, or create a valuable test seam, they stay. The skill challenges complexity; it does not blindly delete it.
+
+This is not a shortest-code tool. It does not reward fewer lines, files, functions, or abstractions at any cost. It rewards code that is complete, clear, safe, justified, and easy to maintain.
+
+## The doctrine
 
 1. Understand before changing.
 2. Reuse before creating.
@@ -19,54 +42,200 @@ The distinctive design is prevention before implementation plus a Gilfoyle-inspi
 
 > Build only what is needed. Remove only what is unjustified. Preserve what protects the system. Verify the result.
 
-Simple does not mean fewest lines or files. It means necessary, understandable, appropriately structured, easy to debug, difficult to misuse, and consistent with the repository.
+## Two passes, one standard
 
-## Workflow and modes
+Spider-Sense applies the same question on both sides of implementation: does this structure solve a real problem or protect something real?
 
-The skill reads repository guidance, relevant code and tests, reusable behavior, and the current diff where applicable. It prefers existing patterns, standard-library tools, native platform capabilities, and suitable installed dependencies. After a change, it reviews the result and verifies it.
+### Before code exists
 
-- **Build** prevents accidental complexity while implementing a feature or fix.
-- **Review** conservatively challenges a completed change; no change is a valid outcome.
-- **Clean Slate** deeply simplifies one explicitly named area without becoming a repository rewrite.
-- **Audit** examines repository-wide architectural debt and is read-only by default.
+- Understand the observable requirement.
+- Inspect repository guidance, conventions, tests, and surrounding code.
+- Reuse behavior the repository already has.
+- Prefer native platform features and the standard library.
+- Prefer a suitable installed dependency over a duplicate implementation.
+- Add only the behavior that is missing.
 
-See [DESIGN.md](DESIGN.md) for the rationale and the skill’s [focused references](skills/spider-sense-protocol/references) for operational detail.
+### After code exists
 
-## Installation and use
-
-Install by copying `skills/spider-sense-protocol` into the skills directory supported by your agent. For Codex, copy it into `${CODEX_HOME:-$HOME/.codex}/skills/` and restart or refresh skill discovery as required by your Codex environment.
-
-Invoke it explicitly in Codex with a request such as:
+- Inspect the Git diff.
+- Trace callers and protected invariants.
+- Challenge new abstractions, state, dependencies, and configuration.
+- Remove accidental complexity without erasing behavior.
+- Preserve boundaries that protect the system.
+- Run relevant verification.
+- Accept **no change required** when the implementation is already justified.
 
 ```text
-Use $spider-sense-protocol to implement this feature without unnecessary abstractions.
+Understand
+   ↓
+Inspect
+   ↓
+Reuse
+   ↓
+Implement
+   ↓
+Review
+   ↓
+Preserve or simplify
+   ↓
+Verify
 ```
 
-Or use it with another Agent Skill-compatible host that accepts the same `SKILL.md` format. Installation and automatic discovery differ by host; compatibility is not universal or guaranteed.
+## Not another clean-code manifesto
 
-Examples in [`examples/`](examples) cover unnecessary abstractions, protected complexity, no-change reviews, and a sample final report.
+> Complexity is allowed. Unjustified complexity is not.
+
+Simple does not mean short. Repetition is not automatically bad. An interface with one implementation may still express a real domain boundary. Validation may correctly exist at multiple trust boundaries. Architecture may protect business rules, integrations, security, or consistency. Sometimes the best review produces no diff at all.
+
+The original spark paired the discipline of reusing what already works with a Gilfoyle-like suspicion of wrappers, speculative abstractions, needless service layers, and architectural theater. Spider-Sense Protocol turns that instinct into an original, evidence-based engineering practice: investigate before judging, preserve what earns its cost, and do not manufacture work for the sake of visible activity.
+
+## Modes and usage
+
+### Build
+
+Prevent unnecessary complexity while implementing a feature or fix.
+
+```text
+Use $spider-sense-protocol in Build mode to add CSV export. Reuse the existing report flow and implement only what is missing.
+```
+
+### Review
+
+Inspect completed code or a Git diff and simplify conservatively.
+
+```text
+Use $spider-sense-protocol in Review mode on the current Git diff. Simplify accidental complexity and preserve justified boundaries.
+```
+
+For analysis without edits:
+
+```text
+Use $spider-sense-protocol in Review mode on the current Git diff. Read only: report findings and do not modify files.
+```
+
+### Clean Slate
+
+Perform a deeper simplification pass over one explicitly bounded subsystem. This is not permission to rebuild the repository.
+
+```text
+Use $spider-sense-protocol in Clean Slate mode on the notification delivery flow only. Preserve public behavior and security boundaries.
+```
+
+### Audit
+
+Analyze repository-wide accidental complexity. Audit is read-only by default.
+
+```text
+Use $spider-sense-protocol in Audit mode. Identify architectural sediment and recommend bounded improvements without editing files.
+```
 
 ## Safety
 
-The protocol never treats safeguards as waste. Authentication, authorization, external validation, transactions, concurrency controls, data integrity, cleanup, recovery, accessibility, observability, compatibility, domain boundaries, and meaningful tests remain unless an equally safe and verified design replaces them. When purpose is uncertain, preserve the complexity and report the uncertainty.
+Spider-Sense must not simplify away:
 
-## Validation and testing
+- authentication or authorization,
+- validation at trust boundaries,
+- database constraints or transactions,
+- concurrency and data-integrity protections,
+- required recovery and cleanup,
+- accessibility,
+- necessary observability,
+- public contracts and required compatibility,
+- meaningful domain boundaries,
+- tests that encode real behavior.
 
-The project is offline and dependency-free at runtime. It requires Python 3 and `make` for the convenience commands.
+> When uncertain, preserve the complexity and report why.
+
+## Early field result: Yorai
+
+The first real-world evaluation began as a read-only review of Yorai. Spider-Sense distinguished unreachable browser-local writers from legacy readers that still preserved historical browser-created content, then recommended a bounded, low-risk cleanup instead of a broad rewrite.
+
+The implementation removed 442 lines of unreachable client code, including unused local mutation paths and fallback components. It kept the historical `localStorage` readers. It also preserved authentication, authorization, moderation, notifications, idempotency, freshness, filtering, API contracts, Prisma, migrations, styling, and domain rules.
+
+Verification passed lint, TypeScript type-checking, 73 tests, Prisma validation, a production build, and Git diff checks.
+
+This is an early field result, not a scientific benchmark and not evidence of universal effectiveness. The useful result was not that it deleted 442 lines. The useful result was that it knew which 442 lines were dead and which legacy complexity still protected user data.
+
+## Installation
+
+Spider-Sense Protocol is a portable, instruction-first Agent Skill. Clone this repository, then install the canonical skill directory using the location supported by your client.
+
+### Codex: user-level
+
+For local development, symlink the skill so repository updates are picked up in place:
 
 ```bash
+mkdir -p "$HOME/.agents/skills"
+ln -s "$(pwd)/skills/spider-sense-protocol" "$HOME/.agents/skills/spider-sense-protocol"
+```
+
+To install a copy instead:
+
+```bash
+mkdir -p "$HOME/.agents/skills"
+cp -R skills/spider-sense-protocol "$HOME/.agents/skills/"
+```
+
+### Codex: repository-level
+
+From the target repository, copy the skill into its repository-scoped skills directory:
+
+```bash
+mkdir -p .agents/skills
+cp -R /path/to/spider-sense-protocol/skills/spider-sense-protocol .agents/skills/
+```
+
+Codex detects skill changes automatically; restart Codex if the skill does not appear.
+
+### Other compatible clients
+
+Copy `skills/spider-sense-protocol` into the skill directory documented by an Agent Skills-compatible client. Discovery and installation vary by host; support is not claimed for every CLI or AI agent.
+
+## Project status
+
+Spider-Sense Protocol is in its first practical stage. The canonical skill, safety doctrine, evaluation cases, validation, tests, and packaging are present. Broader agent-specific adapters and comparative model evaluations remain future work.
+
+## Repository structure
+
+- [`skills/spider-sense-protocol/`](skills/spider-sense-protocol/) contains the canonical `SKILL.md`, host metadata, and focused references.
+- [`examples/`](examples/) demonstrates unnecessary abstractions, justified complexity, no-change outcomes, and review reporting.
+- [`evals/`](evals/) contains behavior cases, trigger cases, and the scoring rubric.
+- [`scripts/validate_skill.py`](scripts/validate_skill.py) validates package structure and protected doctrine.
+- [`tests/test_repository.py`](tests/test_repository.py) protects repository contents, principles, safety boundaries, and evaluation data.
+- [`DESIGN.md`](DESIGN.md) explains the rationale, architecture, and non-goals.
+
+## Validation
+
+The validator and tests use Python 3 and require no third-party packages. `make` provides convenience targets.
+
+```bash
+python3 scripts/validate_skill.py
 make validate
-make test
 make check
 make package
 ```
 
-The validator checks package structure and doctrine. Standard-library unit tests protect the canonical principles, safety boundaries, evaluation data, and validator behavior. Evaluation cases are foundations for reproducible assessment; this project makes no model-performance claims.
+`make package` validates and tests the project before rebuilding `dist/spider-sense-protocol.zip`.
 
-## Status and roadmap
+## Tests
 
-This first release provides the canonical skill, focused references, judgment-based examples, evaluation cases, offline validation, tests, and packaging. Future work may add evidence-backed evaluations and thin host adapters that reference the same doctrine without duplicating it. It will not grow automatic hooks, hidden prompt injection, telemetry, or broad integrations without a demonstrated need and explicit design review.
+Run the standard-library unit test suite directly or through `make`:
 
-Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) and preserve the protected doctrine. Security reports should follow [SECURITY.md](SECURITY.md). Licensed under the [MIT License](LICENSE).
+```bash
+python3 -m unittest discover -s tests -v
+make test
+```
 
-Spider-Sense Protocol is an independent, unofficial open-source project and is not affiliated with, endorsed by, or sponsored by Marvel, Sony, Disney, or related rights holders. Similar broad engineering principles exist in YAGNI, KISS, and refactoring practice; this project’s implementation and expression are independent.
+## Evaluation
+
+The cases in [`evals/`](evals/) assess correctness, behavior preservation, accidental and justified complexity, safety, scope discipline, repository consistency, verification, and clarity. They are foundations for reproducible assessment, not model-performance claims. Results are judged from behavior and diffs, never line count alone.
+
+## Contributing
+
+Contributions are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md), follow [`AGENTS.md`](AGENTS.md), and keep proposals tied to an observed need. Report security issues through [`SECURITY.md`](SECURITY.md).
+
+## License
+
+Spider-Sense Protocol is available under the [MIT License](LICENSE).
+
+This is an independent, unofficial open-source project. It is not affiliated with, endorsed by, or sponsored by Marvel, Sony, Disney, or related rights holders. The project does not use Marvel logos, Spider-Man artwork, character likenesses, copied dialogue, or copyrighted visual assets.
